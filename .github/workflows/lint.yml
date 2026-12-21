@@ -1,0 +1,29 @@
+name: Ansible lint
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Check Ansible playbook and role
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Install ansible-lint
+        run: |
+          python3 -m venv "$RUNNER_TEMP/ansible-lint-venv"
+          "$RUNNER_TEMP/ansible-lint-venv/bin/python" -m pip install ansible-lint
+
+      - name: Run ansible-lint
+        run: |
+          "$RUNNER_TEMP/ansible-lint-venv/bin/ansible-lint" --version
+          "$RUNNER_TEMP/ansible-lint-venv/bin/ansible-lint" site.yml roles/nginx_vhosts/
