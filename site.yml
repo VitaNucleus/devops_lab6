@@ -1,0 +1,15 @@
+---
+- name: Deploy nginx virtual hosts
+  hosts: web
+  become: true
+
+  vars:
+    sites:
+      - mehmat.test
+      - fizfak.test
+      - etis.test
+
+  roles:
+    - role: nginx_vhosts
+      vars:
+        nginx_vhosts_sites: "{{ sites }}"

@@ -1,0 +1,57 @@
+---
+- name: Ensure nginx is installed
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Create document roots for virtual hosts
+  ansible.builtin.file:
+    path: "/var/www/ansible-lab6/{{ nginx_vhosts_site }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop: "{{ nginx_vhosts_sites }}"
+  loop_control:
+    loop_var: nginx_vhosts_site
+
+- name: Deploy index pages
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: "/var/www/ansible-lab6/{{ nginx_vhosts_site }}/index.html"
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ nginx_vhosts_sites }}"
+  loop_control:
+    loop_var: nginx_vhosts_site
+
+- name: Deploy nginx virtual host configurations
+  ansible.builtin.template:
+    src: vhost.conf.j2
+    dest: "/etc/nginx/sites-available/{{ nginx_vhosts_site }}.conf"
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ nginx_vhosts_sites }}"
+  loop_control:
+    loop_var: nginx_vhosts_site
+  notify: Apply nginx virtual host configuration
+
+- name: Enable nginx virtual hosts
+  ansible.builtin.file:
+    src: "/etc/nginx/sites-available/{{ nginx_vhosts_site }}.conf"
+    dest: "/etc/nginx/sites-enabled/{{ nginx_vhosts_site }}.conf"
+    state: link
+  loop: "{{ nginx_vhosts_sites }}"
+  loop_control:
+    loop_var: nginx_vhosts_site
+  notify: Apply nginx virtual host configuration
+
+- name: Ensure nginx is running and enabled
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true

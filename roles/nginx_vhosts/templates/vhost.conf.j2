@@ -1,0 +1,11 @@
+server {
+    listen 80;
+    server_name {{ nginx_vhosts_site }};
+
+    root /var/www/ansible-lab6/{{ nginx_vhosts_site }};
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}

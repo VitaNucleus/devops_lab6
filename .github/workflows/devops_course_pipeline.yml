@@ -1,0 +1,22 @@
+name: DevOps course - first workflow
+
+on: [push]
+
+permissions:
+  contents: read
+
+jobs:
+  runner-info:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Print a test message
+        run: echo "I run my first GitHub Actions workflow"
+
+      - name: Show uptime
+        run: uptime
+
+      - name: Show working directory
+        run: pwd
+
+      - name: Show runner user
+        run: whoami

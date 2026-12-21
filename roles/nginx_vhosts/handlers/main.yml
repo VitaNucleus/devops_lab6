@@ -1,0 +1,11 @@
+---
+- name: Check nginx configuration
+  ansible.builtin.command: /usr/sbin/nginx -t
+  changed_when: false
+  listen: Apply nginx virtual host configuration
+
+- name: Reload nginx
+  ansible.builtin.service:
+    name: nginx
+    state: reloaded
+  listen: Apply nginx virtual host configuration
